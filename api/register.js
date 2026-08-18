@@ -31,7 +31,6 @@ module.exports = async function handler(req, res) {
     const cleanName = full_name.trim();
 
     let regId = 'local-' + Date.now();
-    let isDuplicate = false;
 
     // Check Supabase if configured
     if (supabase) {
@@ -79,23 +78,22 @@ module.exports = async function handler(req, res) {
     }
 
     // Send Telegram Notification with Inline Buttons
-    const telegramText = `
-?? <b>NEW AUDITION REGISTRATION</b> ??
-?????????????????????
-?? <b>Name:</b> ${cleanName}
-?? <b>Email:</b> <code>${cleanEmail}</code>
-?? <b>Voice Section:</b> <b>${voice_type}</b>
-? <b>Date:</b> ${new Date().toLocaleString()}
-?? <b>Ref:</b> <code>${regId}</code>
-?????????????????????
-<i>Click below to review and approve/reject this candidate:</i>
-`;
+    const telegramText = `🎵 <b>NEW AUDITION REGISTRATION</b> 🎵\n` +
+                         `-----------------------------------\n` +
+                         `👤 <b>Name:</b> ${cleanName}\n` +
+                         `📧 <b>Email:</b> <code>${cleanEmail}</code>\n` +
+                         `🎼 <b>Voice Section:</b> <b>${voice_type}</b>\n` +
+                         `📅 <b>Date:</b> ${new Date().toLocaleString()}\n` +
+                         `🆔 <b>Ref:</b> <code>${regId}</code>\n` +
+                         `-----------------------------------\n` +
+                         `<i>Click below to review and approve/decline this candidate:</i>`;
 
+    // Updated callback_data format to match api/webhook.js parser
     const inlineKeyboard = {
       inline_keyboard: [
         [
-          { text: '? Approve & Issue Account', callback_data: `approve:${regId}` },
-          { text: '? Reject', callback_data: `reject:${regId}` }
+          { text: '✅ Approve & Issue Account', callback_data: `approve_${regId}` },
+          { text: '❌ Decline', callback_data: `decline_${regId}` }
         ]
       ]
     };
@@ -110,7 +108,7 @@ module.exports = async function handler(req, res) {
           .eq('id', regId);
       }
     } else {
-      console.log('?? Telegram Chat ID not yet configured. Please send /setup in your Telegram group.');
+      console.log('⚠️ Telegram Chat ID not yet configured.');
     }
 
     return res.status(200).json({
