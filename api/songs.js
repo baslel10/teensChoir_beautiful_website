@@ -1,5 +1,6 @@
 const { supabase } = require('../lib/supabase');
 const { verifyToken } = require('../lib/auth');
+const { sendTelegramMessage } = require('../lib/telegram');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -58,7 +59,7 @@ module.exports = async function handler(req, res) {
       return res.status(403).json({ error: 'Forbidden: Only choir directors can add songs.' });
     }
 
-    const { title, lyrics, category, key_signature, tempo } = req.body || {};
+    const { title, lyrics, category, key_signature, tempo, chatId } = req.body || {};
     if (!title || !lyrics) {
       return res.status(400).json({ error: 'Title and lyrics are required.' });
     }
@@ -75,6 +76,13 @@ module.exports = async function handler(req, res) {
 
     if (error) {
       return res.status(500).json({ error: 'Failed to add song.' });
+    }
+
+    // Send notification to Telegram bot
+    const targetChatId = chatId || process.env.TELEGRAM_CHAT_ID;
+    if (targetChatId) {
+      const message = `🎵 <b>New Choir Song Added!</b>\n\n<b>Title:</b> ${title}\n<b>Category:</b> ${category || 'N/A'}\n<b>Key:</b> ${key_signature || 'N/A'}\n<b>Tempo:</b> ${tempo || 'N/A'}\n<b>Added By:</b> ${decoded.username || 'Director'}`;
+      await sendTelegramMessage(targetChatId, message);
     }
 
     return res.status(201).json({ success: true, song: newSong });
