@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Login | Eklektos Teens Choir</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Galada&family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-inner: #4c1d95; --bg-mid: #1e113a; --bg-outer: #080314;
+            --accent-pink: #f9a8d4; --accent-pink-dark: #ec4899;
+            --glass-bg: rgba(255, 255, 255, 0.06); --glass-border: rgba(255, 255, 255, 0.15);
+            --font-main: 'Inter', sans-serif; --font-heading: 'Galada', cursive; --font-nav: 'Manrope', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at center, var(--bg-inner) 0%, var(--bg-mid) 50%, var(--bg-outer) 100%);
+            color: #ffffff; font-family: var(--font-main); min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 2rem 1.5rem; overflow-x: hidden; position: relative;
+        }
+        .bg-glow {
+            position: absolute; width: 500px; height: 500px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.18) 0%, rgba(167, 139, 250, 0.08) 40%, transparent 70%);
+            filter: blur(50px); pointer-events: none; z-index: 0;
+        }
+        .header-brand {
+            position: absolute; top: 2rem; left: 5%; display: flex; align-items: center; gap: 0.75rem;
+            text-decoration: none; color: #ffffff; font-family: var(--font-heading); font-size: 1.4rem; z-index: 10;
+        }
+        .brand-icon {
+            width: 38px; height: 38px; border-radius: 10px; background: rgba(249, 168, 212, 0.2);
+            border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center;
+            color: var(--accent-pink); font-size: 1.2rem;
+        }
+        .login-card {
+            background: rgba(20, 10, 40, 0.75); border: 1px solid var(--glass-border);
+            border-radius: 32px; padding: 3.5rem 3rem; width: 100%; max-width: 460px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 35px rgba(236, 72, 153, 0.15);
+            backdrop-filter: blur(25px); position: relative; z-index: 1; text-align: center;
+        }
+        .login-title { font-family: var(--font-heading); font-size: 2.8rem; line-height: 1.1; margin-bottom: 0.5rem; }
+        .login-subtitle { font-size: 0.9rem; color: rgba(255, 255, 255, 0.7); margin-bottom: 2.2rem; }
+        .form-group { margin-bottom: 1.4rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; }
+        .form-label { font-size: 0.85rem; font-weight: 600; color: var(--accent-pink); font-family: var(--font-nav); }
+        .form-input {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 0.95rem 1.2rem; border-radius: 16px; color: #ffffff; font-family: var(--font-main);
+            font-size: 0.95rem; outline: none; transition: all 0.3s ease;
+        }
+        .form-input:focus {
+            border-color: var(--accent-pink); background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(249, 168, 212, 0.25);
+        }
+        .login-btn {
+            width: 100%; background: linear-gradient(135deg, var(--accent-pink), var(--accent-pink-dark));
+            color: #120320; border: none; padding: 1.1rem; border-radius: 16px; font-family: var(--font-nav);
+            font-weight: 800; font-size: 1rem; cursor: pointer; margin-top: 1rem; transition: all 0.3s ease;
+            box-shadow: 0 6px 25px rgba(236, 72, 153, 0.4);
+        }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(236, 72, 153, 0.6); }
+        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .card-footer { margin-top: 2rem; font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); }
+        .card-footer a { color: var(--accent-pink); text-decoration: none; font-weight: 600; }
+        .card-footer a:hover { text-decoration: underline; }
+        .alert-box {
+            padding: 0.9rem; border-radius: 14px; margin-bottom: 1.4rem; font-size: 0.88rem;
+            display: none; line-height: 1.4;
+        }
+        .alert-error { background: rgba(248, 113, 113, 0.15); border: 1px solid rgba(248, 113, 113, 0.4); color: #fca5a5; }
+        .alert-success { background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; }
+        /* Modal for password change */
+        .modal-wrap {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(8, 3, 20, 0.85); backdrop-filter: blur(25px); z-index: 200;
+            display: none; align-items: center; justify-content: center; padding: 1.5rem;
+        }
+        .modal-wrap.open { display: flex; }
+        .modal-box {
+            background: #190a33; border: 1px solid var(--accent-pink); border-radius: 28px;
+            padding: 3rem 2.5rem; width: 100%; max-width: 440px; text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(236, 72, 153, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <a href="index.html" class="header-brand">
+        <div class="brand-icon">??</div>
+        <span>Eklektos Choir</span>
+    </a>
+
+    <div class="login-card">
+        <h1 class="login-title">Member Portal</h1>
+        <p class="login-subtitle">Sign in to access choir repertoire, lyrics, and practice audio.</p>
+
+        <div id="alertBox" class="alert-box"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label class="form-label" for="loginInput">Username or Email</label>
+                <input type="text" id="loginInput" class="form-input" placeholder="e.g. joyadebayo or joy@example.com" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="passInput">Password</label>
+                <input type="password" id="passInput" class="form-input" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="loginBtn" class="login-btn">
+                Log In to Repertoire ??
+            </button>
+        </form>
+
+        <div class="card-footer">
+            Don't have an account yet? <a href="index.html#audition">Audition to Join</a>
+        </div>
+    </div>
+
+    <!-- Mandatory Password Change Modal -->
+    <div class="modal-wrap" id="changePassModal">
+        <div class="modal-box">
+            <h2 style="font-family: var(--font-heading); font-size: 2.2rem; margin-bottom: 0.5rem;">Create New Password</h2>
+            <p style="font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-bottom: 1.5rem;">
+                Welcome to Eklektos! As a security measure on your first login, please choose a permanent personal password.
+            </p>
+            <div id="modalAlert" class="alert-box"></div>
+            <form onsubmit="handlePasswordChange(event)">
+                <div class="form-group">
+                    <label class="form-label" for="newPass">New Password (min. 6 characters)</label>
+                    <input type="password" id="newPass" class="form-input" placeholder="Enter new password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmPass">Confirm Password</label>
+                    <input type="password" id="confirmPass" class="form-input" placeholder="Re-enter password" required minlength="6">
+                </div>
+                <button type="submit" id="savePassBtn" class="login-btn" style="margin-top: 1rem;">
+                    Save Password & Enter ??
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentAuthToken = '';
+
+        function showAlert(msg, isError = true, targetId = 'alertBox') {
+            const el = document.getElementById(targetId);
+            el.className = `alert-box ${isError ? 'alert-error' : 'alert-success'}`;
+            el.innerText = msg;
+            el.style.display = 'block';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const loginVal = document.getElementById('loginInput').value.trim();
+            const passVal = document.getElementById('passInput').value;
+
+            btn.disabled = true;
+            btn.innerText = 'Authenticating...';
+            document.getElementById('alertBox').style.display = 'none';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login: loginVal, password: passVal })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    currentAuthToken = data.token;
+                    localStorage.setItem('eklektos_token', data.token);
+                    localStorage.setItem('eklektos_user', JSON.stringify(data.user));
+
+                    if (data.user.must_change_password) {
+                        // Open mandatory password change modal
+                        document.getElementById('changePassModal').classList.add('open');
+                    } else {
+                        showAlert('Login successful! Redirecting...', false);
+                        setTimeout(() => {
+                            window.location.href = 'member.html';
+                        }, 800);
+                    }
+                } else {
+                    showAlert(data.error || 'Invalid credentials. Please check your username and password.');
+                    btn.disabled = false;
+                    btn.innerText = 'Log In to Repertoire ??';
+                }
+            } catch (err) {
+                console.error(err);
+                showAlert('Network connection error. Please try again.');
+                btn.disabled = false;
+                btn.innerText = 'Log In to Repertoire ??';
+            }
+        }
+
+        async function handlePasswordChange(e) {
+            e.preventDefault();
+            const newP = document.getElementById('newPass').value;
+            const confirmP = document.getElementById('confirmPass').value;
+            const btn = document.getElementById('savePassBtn');
+
+            if (newP !== confirmP) {
+                showAlert('Passwords do not match.', true, 'modalAlert');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Updating password...';
+
+            try {
+                const res = await fetch('/api/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${currentAuthToken || localStorage.getItem('eklektos_token')}`
+                    },
+                    body: JSON.stringify({ new_password: newP })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    localStorage.setItem('eklektos_token', data.token);
+                    showAlert('Password changed successfully! Redirecting...', false, 'modalAlert');
+                    setTimeout(() => {
+                        window.location.href = 'member.html';
+                    }, 1000);
+                } else {
+                    showAlert(data.error || 'Failed to update password.', true, 'modalAlert');
+                    btn.disabled = false;
+                    btn.innerText = 'Save Password & Enter ??';
+                }
+            } catch (err) {
+                console.error(err);
+                showAlert('Network error updating password.', true, 'modalAlert');
+                btn.disabled = false;
+                btn.innerText = 'Save Password & Enter ??';
+            }
+        }
+    </script>
+</body>
+</html>

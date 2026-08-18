@@ -1,0 +1,16 @@
+{
+  "name": "eklektos-teens-choir",
+  "version": "1.0.0",
+  "description": "Eklektos Teens Choir landing, Telegram approval bot, and member portal",
+  "main": "api/index.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "node api/index.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.8",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^6.9.13"
+  }
+}

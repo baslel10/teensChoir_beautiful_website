@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/member", "destination": "/public/member.html" },
+    { "source": "/login", "destination": "/public/login.html" },
+    { "source": "/(.*)", "destination": "/public/$1" }
+  ]
+}
