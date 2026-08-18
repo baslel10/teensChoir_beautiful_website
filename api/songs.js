@@ -17,9 +17,9 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: 'Unauthorized: Please log in to access choir repertoire.' });
   }
 
+  // --- GET METHOD: FETCH SONGS ---
   if (req.method === 'GET') {
     if (!supabase) {
-      // Return sample repertoire if DB not connected
       return res.status(200).json({
         songs: [
           {
@@ -28,7 +28,7 @@ module.exports = async function handler(req, res) {
             category: 'Worship Anthem',
             key_signature: 'Db Major',
             tempo: 'Slow / Majestic',
-            lyrics: 'Lord, I will lift mine eyes unto the hills\nFrom whence cometh my help\nMy help cometh from the Lord\nThe Lord which made heaven and earth.\n\nYou are the strength of my life\nI lift my hands in total praise to You.\nAmen, Amen, Amen...'
+            lyrics: 'Lord, I will lift mine eyes unto the hills...'
           },
           {
             id: 'sample-2',
@@ -36,7 +36,7 @@ module.exports = async function handler(req, res) {
             category: 'Classical / Sacred',
             key_signature: 'D Major',
             tempo: 'Allegro',
-            lyrics: 'Hallelujah! Hallelujah! Hallelujah! Hallelujah! Hallelujah!\nFor the Lord God Omnipotent reigneth.\nThe kingdom of this world\nIs become the kingdom of our Lord,\nAnd of His Christ;\nAnd He shall reign for ever and ever,\nKing of Kings, and Lord of Lords!\nHallelujah!'
+            lyrics: 'Hallelujah! Hallelujah! Hallelujah!...'
           }
         ]
       });
@@ -54,12 +54,39 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ songs });
   }
 
+  // --- POST METHOD: ADD SONG OR SUBMIT SONG REQUEST ---
   if (req.method === 'POST') {
+    const { isRequest, title, lyrics, category, key_signature, tempo, details, chatId } = req.body || {};
+
+    const targetChatId = chatId || process.env.TELEGRAM_CHAT_ID;
+
+    // SCENARIO 1: MEMBER SONG REQUEST TO TELEGRAM BOT
+    if (isRequest) {
+      if (!title) {
+        return res.status(400).json({ error: 'Song title is required for requests.' });
+      }
+
+      if (!targetChatId) {
+        return res.status(500).json({ error: 'Telegram Chat ID is not configured.' });
+      }
+
+      const requesterName = decoded.username || decoded.email || 'Choir Member';
+      const telegramMessage = `🎵 <b>New Song Request!</b>\n\n<b>Title:</b> ${title}\n<b>Requested By:</b> ${requesterName}\n<b>Category:</b> ${category || 'N/A'}\n<b>Details:</b> ${details || lyrics || 'None'}`;
+
+      const telegramRes = await sendTelegramMessage(targetChatId, telegramMessage);
+
+      if (!telegramRes || !telegramRes.ok) {
+        return res.status(500).json({ error: 'Failed to send request to Telegram bot.' });
+      }
+
+      return res.status(200).json({ success: true, message: 'Song request sent successfully!' });
+    }
+
+    // SCENARIO 2: ADDING A SONG TO REPERTOIRE (DIRECTOR/ADMIN ONLY)
     if (decoded.role !== 'admin' && decoded.role !== 'director') {
       return res.status(403).json({ error: 'Forbidden: Only choir directors can add songs.' });
     }
 
-    const { title, lyrics, category, key_signature, tempo, chatId } = req.body || {};
     if (!title || !lyrics) {
       return res.status(400).json({ error: 'Title and lyrics are required.' });
     }
@@ -75,14 +102,13 @@ module.exports = async function handler(req, res) {
       .single();
 
     if (error) {
-      return res.status(500).json({ error: 'Failed to add song.' });
+      return res.status(500).json({ error: 'Failed to add song to database.' });
     }
 
-    // Send notification to Telegram bot
-    const targetChatId = chatId || process.env.TELEGRAM_CHAT_ID;
+    // Notify Telegram bot when a new song is added
     if (targetChatId) {
-      const message = `🎵 <b>New Choir Song Added!</b>\n\n<b>Title:</b> ${title}\n<b>Category:</b> ${category || 'N/A'}\n<b>Key:</b> ${key_signature || 'N/A'}\n<b>Tempo:</b> ${tempo || 'N/A'}\n<b>Added By:</b> ${decoded.username || 'Director'}`;
-      await sendTelegramMessage(targetChatId, message);
+      const addedMessage = `🎵 <b>New Song Added to Repertoire!</b>\n\n<b>Title:</b> ${title}\n<b>Category:</b> ${category || 'N/A'}\n<b>Key:</b> ${key_signature || 'N/A'}`;
+      await sendTelegramMessage(targetChatId, addedMessage);
     }
 
     return res.status(201).json({ success: true, song: newSong });
